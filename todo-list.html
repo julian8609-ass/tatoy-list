@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Master - To-Do List</title>
+    <style>
+        /* ============================================
+           GLOBAL STYLES & RESET
+           ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #FFD6E8 0%, #FFB3D9 25%, #B3D9FF 50%, #B3C8FF 75%, #D9B3FF 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Cute pastel background pattern dots */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle, rgba(255, 182, 193, 0.15) 1px, transparent 1px),
+                radial-gradient(circle, rgba(173, 216, 230, 0.15) 1px, transparent 1px),
+                radial-gradient(circle, rgba(255, 218, 185, 0.1) 1px, transparent 1px);
+            background-size: 80px 80px, 100px 100px, 120px 120px;
+            background-position: 0 0, 40px 40px, 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Floating soft cloud shapes */
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -100px;
+            right: -100px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(ellipse 300px 150px at 30% 20%, rgba(255, 182, 193, 0.2) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: floatCloud 30s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes floatCloud {
+            0%, 100% {
+                transform: translateY(0px) translateX(0px);
+            }
+            25% {
+                transform: translateY(-50px) translateX(50px);
+            }
+            50% {
+                transform: translateY(-100px) translateX(0px);
+            }
+            75% {
+                transform: translateY(-50px) translateX(-50px);
+            }
+        }
+
+        /* Additional cute floating elements */
+        @keyframes driftSlow {
+            0%, 100% {
+                transform: translateY(0px) translateX(0px) rotate(0deg);
+            }
+            33% {
+                transform: translateY(-30px) translateX(30px) rotate(120deg);
+            }
+            66% {
+                transform: translateY(-10px) translateX(-40px) rotate(240deg);
+            }
+        }
+
+        @keyframes driftFast {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-40px) rotate(180deg);
+            }
+        }
+
+        /* ============================================
+           MAIN CONTAINER
+           ============================================ */
+        .container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+            max-width: 540px;
+            width: 100%;
+            padding: 40px;
+            animation: slidePop 0.6s cubic-bezier(0.16, 1, 0.3, 1), containerBorderGlow 3s ease-in-out infinite;
+            border: 3px solid #4299e1;
+            background-clip: padding-box;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Cute floating object on container border */
+        .container::after {
+            content: '✨';
+            position: absolute;
+            font-size: 1.2em;
+            animation: borderFloat 8s linear infinite;
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        @keyframes borderFloat {
+            0% {
+                top: 0;
+                left: 0;
+                transform: translateX(0) rotate(0deg);
+            }
+            25% {
+                top: 0;
+                left: calc(100% - 30px);
+                transform: translateX(0) rotate(90deg);
+            }
+            50% {
+                top: calc(100% - 30px);
+                left: calc(100% - 30px);
+                transform: translateX(0) rotate(180deg);
+            }
+            75% {
+                top: calc(100% - 30px);
+                left: 0;
+                transform: translateX(0) rotate(270deg);
+            }
+            100% {
+                top: 0;
+                left: 0;
+                transform: translateX(0) rotate(360deg);
+            }
+        }
+
+        /* Animated glowing border for main container */
+        @keyframes containerBorderGlow {
+            0%, 100% {
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08), 
+                            inset 0 0 0 2px rgba(66, 153, 225, 0);
+            }
+            50% {
+                box-shadow: 0 20px 60px rgba(66, 153, 225, 0.1), 
+                            inset 0 0 0 2px rgba(66, 153, 225, 0.3);
+            }
+        }
+
+        @keyframes slidePopsldeDown {
+            0% {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slidePop {
+            0% {
+                opacity: 0;
+                transform: scale(0.95) translateY(-10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        /* Cute floating bubbles around container */
+        @keyframes floatBubble {
+            0%, 100% {
+                transform: translateY(0px) translateX(0px) scale(1);
+                opacity: 0.6;
+            }
+            25% {
+                transform: translateY(-20px) translateX(15px) scale(1.1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateY(-40px) translateX(0px) scale(0.9);
+                opacity: 0.5;
+            }
+            75% {
+                transform: translateY(-20px) translateX(-15px) scale(1.05);
+                opacity: 0.7;
+            }
+        }
+
+        /* Floating bubble decoration inside container */
+        .header::before {
+            content: '🌟';
+            position: absolute;
+            font-size: 1.2em;
+            animation: floatBubble 5s ease-in-out infinite;
+            opacity: 0.5;
+            pointer-events: none;
+            top: -10px;
+            right: 20px;
+        }
+
+        .header::after {
+            content: '💫';
+            position: absolute;
+            font-size: 1em;
+            animation: floatBubble 6s ease-in-out infinite 1s;
+            opacity: 0.4;
+            pointer-events: none;
+            top: -20px;
+            left: 30px;
+        }
+
+        .header {
+            position: relative;
+        }
+
+        /* ============================================
+           HEADER SECTION
+           ============================================ */
+        .header {
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #0a1428;
+            font-size: 1.9em;
+            font-weight: 800;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #2c3e50;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+
+        /* ============================================
+           INPUT SECTION (Add Task)
+           ============================================ */
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        #taskInput {
+            flex: 1;
+            padding: 13px 18px;
+            border: 2.5px solid #b3d9ff;
+            border-radius: 12px;
+            font-size: 1em;
+            background: #f8fcff;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #0a1428;
+        }
+
+        #taskInput:focus {
+            outline: none;
+            border-color: #4299e1;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(66, 153, 225, 0.08);
+            animation: inputBorderGlow 0.4s ease-out;
+        }
+
+        /* Input focus glow animation */
+        @keyframes inputBorderGlow {
+            0% {
+                box-shadow: 0 0 0 0 rgba(66, 153, 225, 0.4),
+                            0 0 0 4px rgba(66, 153, 225, 0.08);
+            }
+            100% {
+                box-shadow: 0 0 0 8px rgba(66, 153, 225, 0),
+                            0 0 0 4px rgba(66, 153, 225, 0.08);
+            }
+        }
+
+        #taskInput::placeholder {
+            color: #7f9fc9;
+        }
+
+        #addBtn {
+            padding: 13px 28px;
+            background: linear-gradient(135deg, #2980b9 0%, #1f618d 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.98em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(41, 128, 185, 0.4);
+        }
+
+        #addBtn:before {
+            content: '➕ ';
+        }
+
+        #addBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(66, 153, 225, 0.4);
+            animation: buttonBorderPulse 0.5s ease-out;
+        }
+
+        /* Button border pulse effect on hover */
+        @keyframes buttonBorderPulse {
+            0% {
+                box-shadow: 0 6px 16px rgba(66, 153, 225, 0.2);
+            }
+            50% {
+                box-shadow: 0 6px 20px rgba(66, 153, 225, 0.5);
+            }
+            100% {
+                box-shadow: 0 6px 16px rgba(66, 153, 225, 0.4);
+            }
+        }
+
+        #addBtn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 6px rgba(66, 153, 225, 0.3);
+        }
+
+        /* ============================================
+           TASKS LIST & CARDS
+           ============================================ */
+        #taskList {
+            list-style: none;
+            margin-bottom: 20px;
+        }
+
+        .task-item {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
+            border: 2.5px solid #b3d9ff;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: taskSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.1);
+        }
+
+        /* Animated border glow effect */
+        .task-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(66, 153, 225, 0.1), transparent);
+            transition: left 0.5s ease;
+            pointer-events: none;
+        }
+
+        /* Cute moving object on task border */
+        .task-item::after {
+            content: '🐝';
+            position: absolute;
+            font-size: 0.9em;
+            animation: crawlBorder 6s linear infinite;
+            pointer-events: none;
+            opacity: 0.7;
+            z-index: 1;
+        }
+
+        @keyframes crawlBorder {
+            0% {
+                top: -12px;
+                left: 0;
+                transform: scaleX(1);
+            }
+            25% {
+                top: 0;
+                right: -12px;
+                transform: scaleX(-1);
+            }
+            50% {
+                bottom: -12px;
+                right: 0;
+                transform: scaleX(-1);
+            }
+            75% {
+                bottom: 0;
+                left: -12px;
+                transform: scaleX(1);
+            }
+            100% {
+                top: -12px;
+                left: 0;
+                transform: scaleX(1);
+            }
+        }
+
+        .task-item:hover::after {
+            animation: crawlBorderFast 3s linear infinite;
+        }
+
+        @keyframes crawlBorderFast {
+            0% {
+                top: -12px;
+                left: 0;
+                transform: scaleX(1);
+            }
+            25% {
+                top: 0;
+                right: -12px;
+                transform: scaleX(-1);
+            }
+            50% {
+                bottom: -12px;
+                right: 0;
+                transform: scaleX(-1);
+            }
+            75% {
+                bottom: 0;
+                left: -12px;
+                transform: scaleX(1);
+            }
+            100% {
+                top: -12px;
+                left: 0;
+                transform: scaleX(1);
+            }
+        }
+
+        @keyframes taskSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .task-item:hover {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 
+                        inset 0 0 0 2px #cbd5e0;
+            transform: translateY(-2px);
+            animation: borderPulse 0.6s ease-out;
+        }
+
+        /* Border pulse animation on hover */
+        @keyframes borderPulse {
+            0% {
+                box-shadow: 0 4px 12px rgba(66, 153, 225, 0.1),
+                            inset 0 0 0 2px #e2e8f0;
+            }
+            50% {
+                box-shadow: 0 4px 12px rgba(66, 153, 225, 0.2),
+                            inset 0 0 0 2px #4299e1;
+            }
+            100% {
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08),
+                            inset 0 0 0 2px #cbd5e0;
+            }
+        }
+
+        /* Hover shine effect */
+        .task-item:hover::before {
+            left: 100%;
+        }
+
+        /* ============================================
+           TASK CHECKBOX (Complete Icon)
+           ============================================ */
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            cursor: pointer;
+            accent-color: #48bb78;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox:hover {
+            transform: scale(1.1);
+        }
+
+        /* ============================================
+           TASK TEXT
+           ============================================ */
+        .task-text {
+            flex: 1;
+            color: #0a1428;
+            font-size: 0.98em;
+            font-weight: 600;
+            word-break: break-word;
+            line-height: 1.5;
+            transition: all 0.3s ease;
+        }
+
+        /* ============================================
+           COMPLETED TASK STYLING
+           ============================================ */
+        .task-item.completed {
+            background: linear-gradient(135deg, #d4f1e4 0%, #a8f5c8 100%);
+            border: 2.5px solid #48bb78;
+            animation: completionGlow 0.6s ease-out;
+        }
+
+        /* Animated glow when task is completed */
+        @keyframes completionGlow {
+            0% {
+                box-shadow: 0 0 0 0 rgba(72, 187, 120, 0.4);
+                border-color: #e2e8f0;
+            }
+            50% {
+                box-shadow: 0 0 15px 5px rgba(72, 187, 120, 0.3);
+                border-color: #48bb78;
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(72, 187, 120, 0);
+                border-color: #a8e6d8;
+            }
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #a0aec0;
+        }
+
+        .task-item.completed .checkbox {
+            accent-color: #38a169;
+        }
+
+        .task-item.completed:hover {
+            background: linear-gradient(135deg, #d4ede6 0%, #e8f5f0 100%);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.15),
+                        inset 0 0 0 2px #81e6d9;
+        }
+
+        /* ============================================
+           DELETE BUTTON (Trash Icon)
+           ============================================ */
+        .deleteBtn {
+            background: transparent;
+            color: #f56565;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+        }
+
+        .deleteBtn::before {
+            content: '🗑️';
+        }
+
+        .deleteBtn:hover {
+            background: #fff5f5;
+            color: #c53030;
+            transform: scale(1.1);
+        }
+
+        .deleteBtn:active {
+            transform: scale(0.95);
+        }
+
+        /* ============================================
+           EMPTY STATE
+           ============================================ */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #cbd5e0;
+            font-size: 1em;
+            font-weight: 500;
+            animation: fadeIn 0.8s ease-out;
+            position: relative;
+        }
+
+        /* Floating decorations around empty state */
+        .empty-state::before {
+            content: '🦋';
+            position: absolute;
+            font-size: 1.5em;
+            animation: floatBubble 7s ease-in-out infinite;
+            opacity: 0.4;
+            pointer-events: none;
+            top: 50%;
+            left: 10%;
+            transform: translateY(-50%);
+        }
+
+        .empty-state::after {
+            content: '🌸';
+            position: absolute;
+            font-size: 1.3em;
+            animation: floatBubble 8s ease-in-out infinite 1.5s;
+            opacity: 0.3;
+            pointer-events: none;
+            top: 50%;
+            right: 10%;
+            transform: translateY(-50%);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .empty-state::before {
+            display: block;
+            content: '📋';
+            font-size: 3em;
+            margin-bottom: 16px;
+        }
+
+        /* ============================================
+           FOOTER / HINT
+           ============================================ */
+        .footer {
+            text-align: center;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+            color: #a0aec0;
+            font-size: 0.8em;
+            font-weight: 500;
+            position: relative;
+        }
+
+        /* Cute floating elements in footer */
+        .footer::before {
+            content: '⭐';
+            position: absolute;
+            font-size: 0.9em;
+            animation: tinySpin 3s linear infinite;
+            opacity: 0.4;
+            pointer-events: none;
+            left: 10%;
+            top: -15px;
+        }
+
+        .footer::after {
+            content: '💎';
+            position: absolute;
+            font-size: 0.9em;
+            animation: tinySpin 4s linear infinite reverse;
+            opacity: 0.35;
+            pointer-events: none;
+            right: 10%;
+            top: -15px;
+        }
+
+        @keyframes tinySpin {
+            0%, 100% {
+                transform: rotate(0deg) scale(1);
+            }
+            50% {
+                transform: rotate(360deg) scale(1.1);
+            }
+        }
+
+        /* ============================================
+           TASK DUE DATE DISPLAY
+           ============================================ */
+        .task-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.85em;
+        }
+
+        .task-time {
+            color: #2980b9;
+            font-weight: 700;
+        }
+
+        .task-item.overdue .task-time {
+            color: #f56565;
+            font-weight: 600;
+        }
+
+        .task-item.overdue {
+            border: 2.5px solid #f56565 !important;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%) !important;
+            animation: overdueWarning 1.5s ease-in-out infinite;
+            box-shadow: 0 2px 12px rgba(245, 101, 101, 0.25);
+        }
+
+        /* Warning pulse for overdue tasks */
+        @keyframes overdueWarning {
+            0%, 100% {
+                border-color: #f56565;
+                box-shadow: 0 0 0 0 rgba(245, 101, 101, 0.2);
+            }
+            50% {
+                border-color: #fc8181;
+                box-shadow: 0 0 10px 3px rgba(245, 101, 101, 0.15);
+            }
+        }
+
+        /* ============================================
+           DATE INPUT STYLING
+           ============================================ */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        #taskDate {
+            padding: 13px 14px;
+            border: 2.5px solid #b3d9ff;
+            border-radius: 12px;
+            font-size: 0.95em;
+            background: #f8fcff;
+            font-family: inherit;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex: 0 1 auto;
+            min-width: 140px;
+            color: #0a1428;
+        }
+
+        #taskDate:focus {
+            outline: none;
+            border-color: #4299e1;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(66, 153, 225, 0.08);
+            animation: inputBorderGlow 0.4s ease-out;
+        }
+
+        /* ============================================
+           CONTROLS SECTION
+           ============================================ */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #e2e8f0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .task-count {
+            font-size: 0.92em;
+            color: #0a1428;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e5f3ff, #f0e5ff);
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1.5px solid #b3d9ff;
+        }
+
+        .clear-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.8em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.3);
+        }
+
+        .clear-btn:hover {
+            background: #e55039;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+            animation: clearBtnBorderPulse 0.4s ease-out;
+        }
+
+        /* Clear button border pulse */
+        @keyframes clearBtnBorderPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(245, 101, 101, 0.4);
+            }
+            100% {
+                box-shadow: 0 0 0 4px rgba(245, 101, 101, 0);
+            }
+        }
+
+        .clear-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ============================================
+           EDIT MODE / MODAL
+           ============================================ */
+        .edit-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .edit-modal.active {
+            display: flex;
+        }
+
+        .edit-content {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1), modalBorderGlow 2s ease-in-out infinite;
+            border: 2px solid transparent;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Modal border glow animation */
+        @keyframes modalBorderGlow {
+            0%, 100% {
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 
+                            inset 0 0 0 2px rgba(72, 187, 120, 0);
+            }
+            50% {
+                box-shadow: 0 20px 60px rgba(72, 187, 120, 0.15), 
+                            inset 0 0 0 2px rgba(72, 187, 120, 0.3);
+            }
+        }
+
+        .edit-content h2 {
+            color: #1a202c;
+            font-size: 1.3em;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            color: #0a1428;
+            font-size: 0.9em;
+            font-weight: 700;
+        }
+
+        .form-group input {
+            padding: 12px 14px;
+            border: 2px solid #b3d9ff;
+            border-radius: 10px;
+            font-size: 0.95em;
+            font-family: inherit;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            color: #0a1428;
+            background: #f8fcff;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 4px rgba(66, 153, 225, 0.08);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-save {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 10px rgba(39, 174, 96, 0.3);
+        }
+
+        .modal-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);
+            animation: saveBtnBorderGlow 0.4s ease-out;
+        }
+
+        @keyframes saveBtnBorderGlow {
+            0% {
+                box-shadow: 0 4px 12px rgba(72, 187, 120, 0.2);
+            }
+            50% {
+                box-shadow: 0 6px 16px rgba(72, 187, 120, 0.4);
+            }
+            100% {
+                box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);
+            }
+        }
+
+        .modal-cancel {
+            flex: 1;
+            padding: 12px;
+            background: #cbd5e0;
+            color: #0a1428;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-cancel:hover {
+            background: #cbd5e0;
+            animation: cancelBtnBorderGlow 0.4s ease-out;
+        }
+
+        @keyframes cancelBtnBorderGlow {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.1);
+            }
+            50% {
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+            }
+        }
+
+        /* ============================================
+           EDIT ICON ON TASK
+           ============================================ */
+        .editBtn {
+            background: transparent;
+            color: #4299e1;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+        }
+
+        .editBtn::before {
+            content: '✏️';
+        }
+
+        .editBtn:hover {
+            background: #ebf8ff;
+            animation: editBtnBorderGlow 0.3s ease-out;
+        }
+
+        @keyframes editBtnBorderGlow {
+            0% {
+                box-shadow: 0 0 0 0 rgba(66, 153, 225, 0.4);
+            }
+            100% {
+                box-shadow: 0 0 0 4px rgba(66, 153, 225, 0);
+            }
+        }
+
+        .editBtn:active {
+            transform: scale(0.95);
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+           ============================================ */
+        @media (max-width: 600px) {
+            .container {
+                padding: 28px;
+                border-radius: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .input-group {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            #taskDate {
+                width: 100%;
+            }
+
+            #addBtn {
+                width: 100%;
+            }
+
+            .task-item {
+                padding: 14px 16px;
+                flex-wrap: wrap;
+            }
+
+            #taskInput {
+                padding: 12px 16px;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .edit-content {
+                padding: 24px;
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Main container -->
+    <div class="container">
+        <!-- Header with title and subtitle -->
+        <div class="header">
+            <h1>Task Master</h1>
+            <p>Your productive companion</p>
+        </div>
+
+        <!-- Input section for adding new tasks -->
+        <div class="input-group">
+            <input 
+                type="text" 
+                id="taskInput" 
+                placeholder="What needs to be done?" 
+                autocomplete="off"
+            >
+            <input 
+                type="date" 
+                id="taskDate"
+            >
+            <button id="addBtn">Add</button>
+        </div>
+
+        <!-- Controls: task count and clear completed -->
+        <div class="controls">
+            <div class="task-count">
+                <span id="taskCounter">0 tasks</span>
+            </div>
+            <button class="clear-btn" id="clearBtn">Clear Completed</button>
+        </div>
+
+        <!-- Tasks list container (card-based layout) -->
+        <ul id="taskList"></ul>
+
+        <!-- Empty state message -->
+        <div class="empty-state" id="emptyState">
+            All set! No tasks to show
+        </div>
+
+        <!-- Footer with keyboard shortcut hint -->
+        <div class="footer">
+            💡 Tip: Press Enter to add a task
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="edit-modal" id="editModal">
+        <div class="edit-content">
+            <h2>Edit Task</h2>
+            <div class="form-group">
+                <label for="editTaskInput">Task Description</label>
+                <input type="text" id="editTaskInput" placeholder="Task description">
+            </div>
+            <div class="form-group">
+                <label for="editTaskDate">Due Date</label>
+                <input type="date" id="editTaskDate">
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-save" id="saveEditBtn">Save Changes</button>
+                <button class="modal-cancel" id="cancelEditBtn">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // TODO LIST APPLICATION WITH ADVANCED FEATURES
+        // ============================================
+
+        // Get references to DOM elements
+        const taskInput = document.getElementById('taskInput');
+        const taskDate = document.getElementById('taskDate');
+        const addBtn = document.getElementById('addBtn');
+        const taskList = document.getElementById('taskList');
+        const emptyState = document.getElementById('emptyState');
+        const clearBtn = document.getElementById('clearBtn');
+        const taskCounter = document.getElementById('taskCounter');
+
+        // Edit modal elements
+        const editModal = document.getElementById('editModal');
+        const editTaskInput = document.getElementById('editTaskInput');
+        const editTaskDate = document.getElementById('editTaskDate');
+        const saveEditBtn = document.getElementById('saveEditBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+
+        // Load tasks from localStorage
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let currentEditId = null;
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+
+        renderTasks();
+        updateTaskCounter();
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+
+        // Add task when button is clicked
+        addBtn.addEventListener('click', addTask);
+
+        // Add task when Enter is pressed
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // Clear all completed tasks
+        clearBtn.addEventListener('click', clearCompletedTasks);
+
+        // Edit modal listeners
+        saveEditBtn.addEventListener('click', saveEdit);
+        cancelEditBtn.addEventListener('click', closeEditModal);
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) {
+                closeEditModal();
+            }
+        });
+
+        // ============================================
+        // MAIN FUNCTIONS
+        // ============================================
+
+        /**
+         * Add a new task with optional due date
+         */
+        function addTask() {
+            const taskText = taskInput.value.trim();
+            const dueDate = taskDate.value;
+
+            // Validate input
+            if (taskText === '') {
+                taskInput.focus();
+                return;
+            }
+
+            // Create task object
+            const task = {
+                id: Date.now(),
+                text: taskText,
+                dueDate: dueDate,
+                completed: false
+            };
+
+            // Add task and save
+            tasks.push(task);
+            saveTasks();
+            renderTasks();
+            updateTaskCounter();
+
+            // Clear inputs
+            taskInput.value = '';
+            taskDate.value = '';
+            taskInput.focus();
+        }
+
+        /**
+         * Toggle completed status of a task
+         */
+        function toggleTask(id) {
+            tasks = tasks.map(task =>
+                task.id === id ? { ...task, completed: !task.completed } : task
+            );
+
+            saveTasks();
+            renderTasks();
+            updateTaskCounter();
+        }
+
+        /**
+         * Delete a task
+         */
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            saveTasks();
+            renderTasks();
+            updateTaskCounter();
+        }
+
+        /**
+         * Open edit modal for a task
+         */
+        function openEditModal(id) {
+            currentEditId = id;
+            const task = tasks.find(t => t.id === id);
+
+            if (task) {
+                editTaskInput.value = task.text;
+                editTaskDate.value = task.dueDate || '';
+                editModal.classList.add('active');
+                editTaskInput.focus();
+            }
+        }
+
+        /**
+         * Close edit modal
+         */
+        function closeEditModal() {
+            editModal.classList.remove('active');
+            currentEditId = null;
+        }
+
+        /**
+         * Save edited task
+         */
+        function saveEdit() {
+            if (currentEditId === null) return;
+
+            const taskText = editTaskInput.value.trim();
+            if (taskText === '') {
+                alert('Task cannot be empty');
+                return;
+            }
+
+            tasks = tasks.map(task =>
+                task.id === currentEditId 
+                    ? { ...task, text: taskText, dueDate: editTaskDate.value }
+                    : task
+            );
+
+            saveTasks();
+            renderTasks();
+            updateTaskCounter();
+            closeEditModal();
+        }
+
+        /**
+         * Clear all completed tasks
+         */
+        function clearCompletedTasks() {
+            const completedCount = tasks.filter(t => t.completed).length;
+            
+            if (completedCount === 0) {
+                return;
+            }
+
+            if (confirm(`Delete ${completedCount} completed task(s)?`)) {
+                tasks = tasks.filter(task => !task.completed);
+                saveTasks();
+                renderTasks();
+                updateTaskCounter();
+            }
+        }
+
+        /**
+         * Check if task is overdue
+         */
+        function isOverdue(dueDate, completed) {
+            if (!dueDate || completed) return false;
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const due = new Date(dueDate);
+            due.setHours(0, 0, 0, 0);
+
+            return due < today;
+        }
+
+        /**
+         * Format date for display
+         */
+        function formatDate(dateString) {
+            if (!dateString) return '';
+
+            const date = new Date(dateString);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            date.setHours(0, 0, 0, 0);
+
+            if (date.getTime() === today.getTime()) {
+                return 'Today';
+            } else if (date.getTime() === tomorrow.getTime()) {
+                return 'Tomorrow';
+            } else {
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            }
+        }
+
+        /**
+         * Update task counter
+         */
+        function updateTaskCounter() {
+            const activeTasks = tasks.filter(t => !t.completed).length;
+            const total = tasks.length;
+            taskCounter.textContent = `${activeTasks} of ${total} task${total !== 1 ? 's' : ''}`;
+        }
+
+        /**
+         * Render all tasks to the DOM
+         */
+        function renderTasks() {
+            taskList.innerHTML = '';
+
+            tasks.forEach(task => {
+                const li = document.createElement('li');
+                const overdue = isOverdue(task.dueDate, task.completed);
+                li.className = `task-item ${task.completed ? 'completed' : ''} ${overdue ? 'overdue' : ''}`;
+
+                // Checkbox
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.className = 'checkbox';
+                checkbox.checked = task.completed;
+                checkbox.addEventListener('change', () => toggleTask(task.id));
+
+                // Task text and date container
+                const contentWrapper = document.createElement('div');
+                contentWrapper.style.flex = '1';
+
+                const span = document.createElement('span');
+                span.className = 'task-text';
+                span.textContent = task.text;
+
+                contentWrapper.appendChild(span);
+
+                // Due date display
+                if (task.dueDate) {
+                    const meta = document.createElement('div');
+                    meta.className = 'task-meta';
+                    const timeSpan = document.createElement('span');
+                    timeSpan.className = 'task-time';
+                    timeSpan.textContent = formatDate(task.dueDate);
+                    if (overdue) {
+                        timeSpan.textContent += ' (Overdue)';
+                    }
+                    meta.appendChild(timeSpan);
+                    contentWrapper.appendChild(meta);
+                }
+
+                // Edit button
+                const editBtn = document.createElement('button');
+                editBtn.className = 'editBtn';
+                editBtn.addEventListener('click', () => openEditModal(task.id));
+
+                // Delete button
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'deleteBtn';
+                deleteBtn.addEventListener('click', () => deleteTask(task.id));
+
+                // Assemble the card
+                li.appendChild(checkbox);
+                li.appendChild(contentWrapper);
+                li.appendChild(editBtn);
+                li.appendChild(deleteBtn);
+
+                taskList.appendChild(li);
+            });
+
+            // Show/hide empty state
+            emptyState.style.display = tasks.length === 0 ? 'block' : 'none';
+        }
+
+        /**
+         * Save tasks to localStorage
+         */
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+    </script>
+</body>
+</html>
